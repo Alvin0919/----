@@ -1,0 +1,41 @@
+name: wsa-project
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: wsa-postgres
+    environment:
+      POSTGRES_USER: wsa_user
+      POSTGRES_PASSWORD: wsa_password
+      POSTGRES_DB: wsa_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Uncomment to run backend in Docker
+  # backend:
+  #   build: ./backend
+  #   container_name: wsa-backend
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/wsa_db
+  #     SPRING_DATASOURCE_USERNAME: wsa_user
+  #     SPRING_DATASOURCE_PASSWORD: wsa_password
+  #   depends_on:
+  #     - postgres
+
+  # Uncomment to run frontend in Docker
+  # frontend:
+  #   build: ./frontend
+  #   container_name: wsa-frontend
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     NEXT_PUBLIC_API_URL: http://localhost:8080
+  #   depends_on:
+  #     - backend
+
+volumes:
+  postgres_data:
