@@ -92,8 +92,8 @@ public class LearningProgressTest {
                 // Given User "Bob" is watching "Lesson 1" (Duration: 100s)
                 // When the frontend reports progress: current=50s, duration=100s
                 ProgressUpdateRequest request = new ProgressUpdateRequest();
-                request.setCurrentSeconds(50);
-                request.setDurationSeconds(100);
+                request.setLastWatchSeconds(50);
+                request.setLastProgressPercent(50);
 
                 mockMvc.perform(post("/api/lessons/" + testLesson.getId() + "/progress")
                                 .header("Authorization", "Bearer " + token)
@@ -118,8 +118,8 @@ public class LearningProgressTest {
                 // Given User "Bob" is watching "Lesson 1" (Duration: 100s)
                 // When the frontend reports progress: current=100s, duration=100s
                 ProgressUpdateRequest request = new ProgressUpdateRequest();
-                request.setCurrentSeconds(100);
-                request.setDurationSeconds(100);
+                request.setLastWatchSeconds(100);
+                request.setLastProgressPercent(100);
 
                 mockMvc.perform(post("/api/lessons/" + testLesson.getId() + "/progress")
                                 .header("Authorization", "Bearer " + token)
@@ -150,8 +150,8 @@ public class LearningProgressTest {
 
                 // 1. First completion
                 ProgressUpdateRequest request1 = new ProgressUpdateRequest();
-                request1.setCurrentSeconds(100);
-                request1.setDurationSeconds(100);
+                request1.setLastWatchSeconds(100);
+                request1.setLastProgressPercent(100);
 
                 mockMvc.perform(post("/api/lessons/" + testLesson.getId() + "/progress")
                                 .header("Authorization", "Bearer " + token)
