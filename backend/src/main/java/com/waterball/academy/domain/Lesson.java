@@ -35,6 +35,11 @@ public class Lesson {
 
     private Integer expReward = 100;
 
+    @Enumerated(EnumType.STRING)
+    private VideoType videoType = VideoType.YOUTUBE;
+
+    private String videoPath;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
@@ -203,5 +208,21 @@ public class Lesson {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public VideoType getVideoType() {
+        return videoType;
+    }
+
+    public void setVideoType(VideoType videoType) {
+        this.videoType = videoType;
+    }
+
+    public String getVideoPath() {
+        return videoPath;
+    }
+
+    public void setVideoPath(String videoPath) {
+        this.videoPath = videoPath;
     }
 }

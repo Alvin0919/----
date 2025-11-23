@@ -24,8 +24,21 @@ async function fetchWithAuth<T = any>(url: string, options: RequestInit = {}): P
     });
 
     if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error || `HTTP ${response.status}`);
+        let errorMessage = `HTTP ${response.status}`;
+        try {
+            const errorText = await response.text();
+            // Try to parse as JSON first
+            try {
+                const errorJson = JSON.parse(errorText);
+                errorMessage = errorJson.message || errorJson.error || errorText;
+            } catch {
+                // If not JSON, use the text as is
+                errorMessage = errorText || errorMessage;
+            }
+        } catch (e) {
+            console.error("Error parsing error response:", e);
+        }
+        throw new Error(errorMessage);
     }
 
     return response.json();
@@ -40,6 +53,7 @@ export interface Lesson {
     isTrial: boolean;
     orderIndex: number;
     expReward: number;
+    videoType?: "YOUTUBE" | "LOCAL";
 }
 
 export interface Course {
@@ -118,6 +132,46 @@ export async function getCourseById(id: number): Promise<CourseWithLessons> {
 
 export async function getLessonById(id: number): Promise<Lesson> {
     return fetchWithAuth(`/api/lessons/${id}`);
+}
+
+export async function uploadVideo(lessonId: number, file: File): Promise<Lesson> {
+    const token = localStorage.getItem("token");
+    if (!token) {
+        throw new Error("請先登入");
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+    const uploadUrl = `${apiUrl}/api/lessons/${lessonId}/video`;
+
+    console.log("Uploading to:", uploadUrl);
+    console.log("File:", file.name, file.size, "bytes");
+
+    try {
+        const response = await fetch(uploadUrl, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            },
+            body: formData
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error("Upload failed:", response.status, errorText);
+            throw new Error(`上傳失敗 (${response.status}): ${errorText || response.statusText}`);
+        }
+
+        return response.json();
+    } catch (error) {
+        console.error("Upload error:", error);
+        if (error instanceof TypeError && error.message === "Failed to fetch") {
+            throw new Error("無法連接到後端伺服器，請確認後端是否正在運行 (http://localhost:8080)");
+        }
+        throw error;
+    }
 }
 
 export async function getUserCourses(): Promise<Course[]> {

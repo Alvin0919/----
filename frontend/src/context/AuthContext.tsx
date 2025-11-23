@@ -63,6 +63,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             weeklyExp: data.weeklyExp || 0,
         };
 
+        // Clear all localStorage before setting new user data
+        localStorage.clear();
+
         setToken(data.token);
         setUser(newUser);
         localStorage.setItem("token", data.token);
@@ -89,6 +92,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             exp: data.exp,
             weeklyExp: data.weeklyExp || 0,
         };
+
+        // Clear all localStorage before setting new user data
+        localStorage.clear();
 
         setToken(data.token);
         setUser(newUser);

@@ -23,6 +23,7 @@ import {
     FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import VideoPlayer from "@/components/VideoPlayer";
 
 // Declare YouTube IFrame API types
 declare global {
@@ -49,14 +50,6 @@ export default function LearningPage({ params }: { params: Promise<{ id: string 
     const [activeLessonId, setActiveLessonId] = useState<number | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-
-    // Video state - YouTube IFrame Player
-    const playerRef = useRef<any>(null);
-    const [ytReady, setYtReady] = useState(false);
-    const [videoDuration, setVideoDuration] = useState(0);
-    const [currentTime, setCurrentTime] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     const searchParams = useSearchParams();
     const initialLessonId = searchParams.get("lessonId");
@@ -116,145 +109,6 @@ export default function LearningPage({ params }: { params: Promise<{ id: string 
         fetchData();
     }, [courseId, router, initialLessonId]);
 
-    // Load YouTube IFrame API
-    useEffect(() => {
-        if (!window.YT) {
-            const tag = document.createElement('script');
-            tag.src = 'https://www.youtube.com/iframe_api';
-            const firstScriptTag = document.getElementsByTagName('script')[0];
-            firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
-
-            window.onYouTubeIframeAPIReady = () => {
-                setYtReady(true);
-            };
-        } else {
-            setYtReady(true);
-        }
-    }, []);
-
-    // Initialize YouTube Player when API is ready and lesson is active
-    useEffect(() => {
-        const currentLesson = course?.lessons.find(l => l.id === activeLessonId);
-        if (!ytReady || !activeLessonId || !currentLesson) return;
-
-        // Cleanup previous player
-        if (playerRef.current) {
-            try {
-                playerRef.current.destroy();
-            } catch (e) {
-                console.error('Error destroying player:', e);
-            }
-        }
-
-        // Small delay to ensure iframe is in DOM
-        const timer = setTimeout(() => {
-            try {
-                playerRef.current = new window.YT.Player('youtube-player-iframe', {
-                    videoId: getYouTubeId(currentLesson.contentUrl),
-                    playerVars: {
-                        autoplay: 0,
-                        controls: 1,
-                        modestbranding: 1,
-                        rel: 0,
-                        enablejsapi: 1,
-                    },
-                    events: {
-                        onReady: (event: any) => {
-                            const duration = event.target.getDuration();
-                            setVideoDuration(duration);
-
-                            // Resume from last position if available
-                            const progress = progressMap.get(activeLessonId);
-                            if (progress && progress.lastSeconds) {
-                                event.target.seekTo(progress.lastSeconds, true);
-                            }
-                        },
-                        onStateChange: (event: any) => {
-                            const PlayerState = window.YT.PlayerState;
-                            if (event.data === PlayerState.PLAYING) {
-                                setIsPlaying(true);
-                            } else if (event.data === PlayerState.PAUSED || event.data === PlayerState.ENDED) {
-                                setIsPlaying(false);
-                            }
-
-                            // Handle video end
-                            if (event.data === PlayerState.ENDED) {
-                                handleVideoComplete();
-                            }
-                        },
-                    },
-                });
-            } catch (error) {
-                console.error('Error initializing YouTube player:', error);
-            }
-        }, 100);
-
-        return () => {
-            clearTimeout(timer);
-            if (progressIntervalRef.current) {
-                clearInterval(progressIntervalRef.current);
-            }
-        };
-    }, [ytReady, activeLessonId, course]);
-
-    // Track progress while playing
-    useEffect(() => {
-        if (progressIntervalRef.current) {
-            clearInterval(progressIntervalRef.current);
-        }
-
-        if (isPlaying && playerRef.current && activeLessonId && videoDuration > 0) {
-            progressIntervalRef.current = setInterval(() => {
-                try {
-                    const time = playerRef.current.getCurrentTime();
-                    setCurrentTime(time);
-
-                    const percent = Math.min(100, Math.round((time / videoDuration) * 100));
-
-                    // Update backend every 10 seconds
-                    if (Math.floor(time) % 10 === 0) {
-                        updateBackendProgress(activeLessonId, time, percent);
-                    }
-
-                    // Auto-complete at 100%
-                    const progress = progressMap.get(activeLessonId);
-                    if (percent >= 100 && !progress?.isCompleted) {
-                        updateBackendProgress(activeLessonId, time, percent, true);
-                    }
-                } catch (error) {
-                    console.error('Error tracking progress:', error);
-                }
-            }, 1000);
-        }
-
-        return () => {
-            if (progressIntervalRef.current) {
-                clearInterval(progressIntervalRef.current);
-            }
-        };
-    }, [isPlaying, activeLessonId, videoDuration]);
-
-    // Save progress before leaving
-    useEffect(() => {
-        const handleBeforeUnload = () => {
-            if (playerRef.current && activeLessonId && videoDuration > 0) {
-                try {
-                    const time = playerRef.current.getCurrentTime();
-                    const percent = Math.round((time / videoDuration) * 100);
-                    navigator.sendBeacon(`/api/lessons/${activeLessonId}/progress`, JSON.stringify({
-                        lastWatchSeconds: Math.floor(time),
-                        lastProgressPercent: percent
-                    }));
-                } catch (error) {
-                    console.error('Error saving progress on unload:', error);
-                }
-            }
-        };
-
-        window.addEventListener('beforeunload', handleBeforeUnload);
-        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-    }, [activeLessonId, videoDuration]);
-
     // Find active lesson object
     const activeLesson = course?.lessons.find(l => l.id === activeLessonId);
     const activeProgress = activeLessonId ? progressMap.get(activeLessonId) : undefined;
@@ -276,19 +130,13 @@ export default function LearningPage({ params }: { params: Promise<{ id: string 
                     lessonId,
                     progressPercent: percent,
                     lastSeconds: Math.floor(seconds),
-                    isCompleted: completed || existing?.isCompleted || percent >= 90,
+                    isCompleted: completed || existing?.isCompleted || false,
                     isSubmitted: existing?.isSubmitted || false
                 });
                 return newMap;
             });
         } catch (error) {
             console.error('Failed to update progress:', error);
-        }
-    };
-
-    const handleVideoComplete = () => {
-        if (activeLessonId && videoDuration > 0) {
-            updateBackendProgress(activeLessonId, videoDuration, 100, true);
         }
     };
 
@@ -328,9 +176,10 @@ export default function LearningPage({ params }: { params: Promise<{ id: string 
                 return newMap;
             });
             alert(`XP Claimed! New Level: ${result.newLevel}, XP: ${result.newXp}`);
-        } catch (error) {
+        } catch (error: any) {
             console.error("Failed to claim XP", error);
-            alert("Failed to claim XP");
+            const errorMessage = error?.message || "Failed to claim XP";
+            alert(`Failed to claim XP: ${errorMessage}`);
         }
     };
 
@@ -505,12 +354,22 @@ export default function LearningPage({ params }: { params: Promise<{ id: string 
 
                 <div className="flex-1 overflow-y-auto p-4 md:p-8">
                     <div className="max-w-4xl mx-auto space-y-6">
-                        {/* Video Player Container */}
                         <div className="aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-gray-800 relative group">
                             {activeLesson ? (
-                                <div
-                                    id="youtube-player-iframe"
-                                    className="w-full h-full"
+                                <VideoPlayer
+                                    key={activeLesson.contentUrl}
+                                    url={activeLesson.contentUrl}
+                                    type={activeLesson.videoType || (activeLesson.contentUrl.includes("youtube") || activeLesson.contentUrl.includes("youtu.be") ? "YOUTUBE" : "LOCAL")}
+                                    initialSeconds={activeProgress?.lastSeconds || 0}
+                                    onProgress={(seconds, percent) => {
+                                        // Update backend every 10 seconds
+                                        if (Math.floor(seconds) % 10 === 0) {
+                                            updateBackendProgress(activeLesson.id, seconds, percent);
+                                        }
+                                    }}
+                                    onComplete={() => {
+                                        updateBackendProgress(activeLesson.id, 0, 100, true);
+                                    }}
                                 />
                             ) : (
                                 <div className="flex items-center justify-center h-full text-gray-500">

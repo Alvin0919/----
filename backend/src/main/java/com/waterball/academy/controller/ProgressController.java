@@ -8,6 +8,8 @@ import com.waterball.academy.util.TokenUtil;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/lessons")
 public class ProgressController {
@@ -38,7 +40,7 @@ public class ProgressController {
     }
 
     @PostMapping("/{id}/submit")
-    public ResponseEntity<SubmitResponse> submitLesson(
+    public ResponseEntity<?> submitLesson(
             @PathVariable Long id,
             @RequestHeader("Authorization") String authHeader) {
 
@@ -56,7 +58,8 @@ public class ProgressController {
             SubmitResponse response = progressService.submitLesson(userId, id);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", e.getMessage()));
         }
     }
 }

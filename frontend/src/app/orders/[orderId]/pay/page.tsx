@@ -12,6 +12,7 @@ export default function PaymentPage() {
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState("credit_card");
+    const [error, setError] = useState("");
 
     useEffect(() => {
         const fetchOrder = async () => {
@@ -36,10 +37,12 @@ export default function PaymentPage() {
         setProcessing(true);
         try {
             await payOrder(order.id);
+            console.log("Payment successful, redirecting to success page. Order ID:", order.id);
             router.push(`/orders/${order.id}/success`);
         } catch (error) {
             console.error("Payment failed:", error);
-            alert("Payment failed. Please try again.");
+            const errorMessage = error instanceof Error ? error.message : "Payment failed. Please try again.";
+            setError(errorMessage);
         } finally {
             setProcessing(false);
         }
@@ -52,6 +55,12 @@ export default function PaymentPage() {
         <div className="min-h-screen bg-[#0b1120] p-8">
             <div className="max-w-2xl mx-auto">
                 <h1 className="text-3xl font-bold text-white mb-8">選擇付款方式</h1>
+
+                {error && (
+                    <div className="bg-red-500/10 border border-red-500 text-red-500 p-4 rounded-xl mb-6">
+                        {error}
+                    </div>
+                )}
 
                 <div className="space-y-4 mb-8">
                     {/* Credit Card */}

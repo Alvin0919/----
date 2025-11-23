@@ -11,13 +11,28 @@ import org.springframework.stereotype.Service;
 public class LessonService {
     private final LessonRepository lessonRepository;
 
-    public LessonService(LessonRepository lessonRepository) {
+    private final FileStorageService fileStorageService;
+
+    public LessonService(LessonRepository lessonRepository, FileStorageService fileStorageService) {
         this.lessonRepository = lessonRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     @SuppressWarnings("null")
     public Lesson getLessonById(Long id) {
         return lessonRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Lesson not found"));
+    }
+
+    @SuppressWarnings("null")
+    public Lesson uploadVideo(Long id, org.springframework.web.multipart.MultipartFile file) {
+        Lesson lesson = getLessonById(id);
+        String fileName = fileStorageService.storeFile(file);
+
+        lesson.setVideoType(com.waterball.academy.domain.VideoType.LOCAL);
+        lesson.setVideoPath(fileName);
+        lesson.setContentUrl("/api/videos/" + fileName); // Update content URL to point to local video
+
+        return lessonRepository.save(lesson);
     }
 }

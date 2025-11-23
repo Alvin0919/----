@@ -8,12 +8,13 @@ public class LessonDto {
     private Boolean isTrial;
     private Integer orderIndex;
     private Integer expReward;
+    private String videoType;
 
     public LessonDto() {
     }
 
     public LessonDto(Long id, String title, String contentType, String contentUrl, Boolean isTrial, Integer orderIndex,
-            Integer expReward) {
+            Integer expReward, String videoType) {
         this.id = id;
         this.title = title;
         this.contentType = contentType;
@@ -21,6 +22,7 @@ public class LessonDto {
         this.isTrial = isTrial;
         this.orderIndex = orderIndex;
         this.expReward = expReward;
+        this.videoType = videoType;
     }
 
     // Getters and setters
@@ -78,5 +80,13 @@ public class LessonDto {
 
     public void setExpReward(Integer expReward) {
         this.expReward = expReward;
+    }
+
+    public String getVideoType() {
+        return videoType;
+    }
+
+    public void setVideoType(String videoType) {
+        this.videoType = videoType;
     }
 }

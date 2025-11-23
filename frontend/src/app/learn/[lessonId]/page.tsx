@@ -83,7 +83,7 @@ export default function LearnPage() {
     const updateBackendProgress = async (seconds: number) => {
         if (!currentLesson) return;
         try {
-            const percent = videoDuration > 0 ? Math.min(100, Math.round((seconds / videoDuration) * 100)) : 0;
+            const percent = videoDuration > 0 ? Math.min(100, Math.floor((seconds / videoDuration) * 100)) : 0;
             const response = await updateProgress(currentLesson.id, {
                 lastWatchSeconds: seconds,
                 lastProgressPercent: percent
@@ -222,7 +222,7 @@ export default function LearnPage() {
                                     <div className="mt-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex gap-3">
                                         <AlertCircle className="w-5 h-5 text-blue-400 flex-shrink-0" />
                                         <p className="text-xs text-blue-300">
-                                            Watch at least 90% of the video to complete this lesson.
+                                            Watch the entire video to complete this lesson.
                                         </p>
                                     </div>
                                 )}
