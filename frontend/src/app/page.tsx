@@ -69,7 +69,7 @@ export default function Home() {
                   </p>
                   <div className="pt-4 border-t border-gray-700 flex items-center justify-between">
                     <span className="text-2xl font-bold text-white">
-                      ${course.price}
+                      NT$ {course.price.toLocaleString()}
                     </span>
                     <span className="text-sm text-blue-400 font-medium group-hover:translate-x-1 transition-transform flex items-center gap-1">
                       View Details →

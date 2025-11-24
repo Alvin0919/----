@@ -183,16 +183,31 @@ export default function LearnPage() {
             {/* Main Content */}
             <div className="container mx-auto px-4 py-8 max-w-5xl">
                 <div className="aspect-video w-full bg-black rounded-xl overflow-hidden shadow-2xl border border-gray-800 relative group">
-                    <iframe
-                        src={`https://www.youtube.com/embed/${videoId}?enablejsapi=1&origin=${typeof window !== 'undefined' ? encodeURIComponent(window.location.origin) : ''}`}
-                        className="w-full h-full"
-                        title={currentLesson.title}
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                        loading="lazy"
-                    />
+                    {currentLesson.videoType === "LOCAL" ? (
+                        <video
+                            ref={playerRef}
+                            className="w-full h-full"
+                            controls
+                            autoPlay={isPlaying}
+                            onPlay={() => setIsPlaying(true)}
+                            onPause={() => setIsPlaying(false)}
+                            onLoadedMetadata={(e) => setVideoDuration(e.currentTarget.duration)}
+                            src={currentLesson.contentUrl.startsWith("http") ? currentLesson.contentUrl : `http://localhost:8080${currentLesson.contentUrl}`}
+                        >
+                            Your browser does not support the video tag.
+                        </video>
+                    ) : (
+                        <iframe
+                            src={`https://www.youtube.com/embed/${videoId}?enablejsapi=1&origin=${typeof window !== 'undefined' ? encodeURIComponent(window.location.origin) : ''}`}
+                            className="w-full h-full"
+                            title={currentLesson.title}
+                            frameBorder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            allowFullScreen
+                            loading="lazy"
+                        />
+                    )}
                 </div>
 
                 <div className="mt-8 grid gap-8 md:grid-cols-3">

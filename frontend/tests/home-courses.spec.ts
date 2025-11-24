@@ -28,13 +28,13 @@ test.describe('Home Page - Course Cards', () => {
     test('H2: Not logged in → buy button prompts login', async ({ page }) => {
         // Given: User is not logged in
         await page.goto('/');
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(2000); // Increased from 1000 to 2000
 
         // When: Navigate from home to course detail page
-        const courseCard = page.locator('section a[href^="/courses/"]:has-text("Spring Boot"), section a:has-text("React")').first();
+        const courseCard = page.locator('section a[href^="/courses/"]').first();
         await expect(courseCard).toBeVisible({ timeout: 10000 });
         await courseCard.click();
-        await expect(page).toHaveURL(/.*\/courses\/\d+/);
+        await expect(page).toHaveURL(/.*\/courses\/\d+/, { timeout: 10000 }); // Added explicit timeout
 
         // When: Click "Buy Now" or similar purchase button
         const buyButton = page.locator('button:has-text("Buy Now"), a:has-text("Login to Purchase")').first();

@@ -35,16 +35,18 @@ export default function PaymentPage() {
         if (!order) return;
 
         setProcessing(true);
+        setError(""); // Clear previous errors
+
         try {
             await payOrder(order.id, order.courseId);
             console.log("Payment successful, redirecting to success page. Order ID:", order.id);
             router.push(`/orders/${order.id}/success`);
+            // Don't reset processing - we're navigating away
         } catch (error) {
             console.error("Payment failed:", error);
             const errorMessage = error instanceof Error ? error.message : "Payment failed. Please try again.";
             setError(errorMessage);
-        } finally {
-            setProcessing(false);
+            setProcessing(false); // Only reset processing on error
         }
     };
 

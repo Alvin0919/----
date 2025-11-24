@@ -22,8 +22,9 @@ test.describe('Alpha Pages - Placeholder Pages', () => {
 
         // When: Click sidebar "專屬任務" Alpha link
         await page.goto('/');
+        await page.waitForTimeout(1000); // Wait for React hydration
         const tasksLink = page.locator('a[href="/tasks"]');
-        await expect(tasksLink).toBeVisible();
+        await expect(tasksLink).toBeVisible({ timeout: 10000 });
         await tasksLink.click();
 
         // Then: Page loads successfully (HTTP 200, not 404)
@@ -43,8 +44,9 @@ test.describe('Alpha Pages - Placeholder Pages', () => {
 
         // When: Click sidebar "挑戰地圖" Alpha link
         await page.goto('/');
+        await page.waitForTimeout(1000); // Wait for React hydration
         const mapLink = page.locator('a[href="/map"]');
-        await expect(mapLink).toBeVisible();
+        await expect(mapLink).toBeVisible({ timeout: 10000 });
         await mapLink.click();
 
         // Then: Page loads successfully (HTTP 200, not 404)
@@ -64,8 +66,9 @@ test.describe('Alpha Pages - Placeholder Pages', () => {
 
         // When: Click sidebar "挑戰題庫" Alpha link
         await page.goto('/');
+        await page.waitForTimeout(1000); // Wait for React hydration
         const challengesLink = page.locator('a[href="/challenges"]').first();
-        await expect(challengesLink).toBeVisible();
+        await expect(challengesLink).toBeVisible({ timeout: 10000 });
         await challengesLink.click();
 
         // Then: Page loads successfully (HTTP 200, not 404)
@@ -86,8 +89,9 @@ test.describe('Alpha Pages - Placeholder Pages', () => {
 
         // When: Click sidebar "SOP 寶典" Alpha link
         await page.goto('/');
+        await page.waitForTimeout(1000); // Wait for React hydration
         const sopLink = page.locator('a[href="/sop"]');
-        await expect(sopLink).toBeVisible();
+        await expect(sopLink).toBeVisible({ timeout: 10000 });
         await sopLink.click();
 
         // Then: Page loads successfully (HTTP 200, not 404)

@@ -16,7 +16,9 @@ public class DataSeeder {
 
         @Bean
         CommandLineRunner initDatabase(CourseRepository courseRepository, LessonRepository lessonRepository,
-                        ChapterRepository chapterRepository) {
+                        ChapterRepository chapterRepository,
+                        com.waterball.academy.repository.UserRepository userRepository,
+                        com.waterball.academy.repository.UserCourseRepository userCourseRepository) {
                 return args -> {
                         // Only seed if database is empty
                         if (courseRepository.count() > 0) {
@@ -43,36 +45,42 @@ public class DataSeeder {
                                         "https://www.youtube.com/embed/9SGDpanrc8U", "video", true, 1, 100,
                                         com.waterball.academy.domain.VideoType.YOUTUBE);
                         createLesson(lessonRepository, course1, course1Chapter1, "平台使用手冊",
-                                        "/articles/platform-guide", "article", true, 2, 50,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", true, 2, 50,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // [TEST] Local Video Lesson for E2E Testing
                         createLesson(lessonRepository, course1, course1Chapter1, "Local Video Test",
-                                        "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
                                         "video", true, 3, 100, com.waterball.academy.domain.VideoType.LOCAL);
 
                         // Chapter 2: 環境建置
                         Chapter course1Chapter2 = createChapter(chapterRepository, course1, "副本零：環境者指引", "開發環境準備與工具安裝",
                                         2);
                         createLesson(lessonRepository, course1, course1Chapter2, "環境建置與專案初始化",
-                                        "https://www.youtube.com/embed/mbOl_q4P8Eg", "video", false, 3, 100,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 3, 100,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
                         createLesson(lessonRepository, course1, course1Chapter2, "IDE 設定與快捷鍵",
-                                        "https://www.youtube.com/embed/j8U06Kav7bw", "video", false, 4, 100,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 4, 100,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // Chapter 3: Spring Boot 核心
                         Chapter course1Chapter3 = createChapter(chapterRepository, course1, "副本一：行雲流水的設計底層思路",
                                         "Spring Boot 核心概念與架構", 3);
                         createLesson(lessonRepository, course1, course1Chapter3, "Spring Boot 核心概念",
-                                        "https://www.youtube.com/embed/3u1fuqCxTJK", "video", false, 5, 150,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 5, 150,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
                         createLesson(lessonRepository, course1, course1Chapter3, "依賴注入與控制反轉",
-                                        "https://www.youtube.com/embed/0LhBvp8qpro", "video", false, 6, 150,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 6, 150,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
                         createLesson(lessonRepository, course1, course1Chapter3, "RESTful API 設計",
-                                        "https://www.youtube.com/embed/C4T_sSKGE6W", "video", false, 7, 200,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 7, 200,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // ==================== Course 2: React 前端開發 ====================
                         Course course2 = new Course();
@@ -91,24 +99,28 @@ public class DataSeeder {
                                         "https://www.youtube.com/embed/SqcY0GlETPk", "video", true, 1, 100,
                                         com.waterball.academy.domain.VideoType.YOUTUBE);
                         createLesson(lessonRepository, course2, course2Chapter1, "Components 與 Props",
-                                        "https://www.youtube.com/embed/Y2hgEGPzT2c", "video", false, 2, 100,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 2, 100,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // Chapter 2: React 核心
                         Chapter course2Chapter2 = createChapter(chapterRepository, course2, "第二章：State 與生命週期",
                                         "深入理解 React 狀態管理", 2);
                         createLesson(lessonRepository, course2, course2Chapter2, "State 與生命週期",
-                                        "https://www.youtube.com/embed/4ORZ1GmjaMc", "video", false, 3, 150,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 3, 150,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
                         createLesson(lessonRepository, course2, course2Chapter2, "Hooks 完整指南",
-                                        "https://www.youtube.com/embed/TNhaISOUy6Q", "video", false, 4, 150,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 4, 150,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // Chapter 3: 進階主題
                         Chapter course2Chapter3 = createChapter(chapterRepository, course2, "第三章：進階應用", "路由管理與狀態管理", 3);
                         createLesson(lessonRepository, course2, course2Chapter3, "React Router 路由管理",
-                                        "https://www.youtube.com/embed/Ul3y1LXxzdU", "video", false, 5, 200,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 5, 200,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // ==================== Course 3: Python 資料科學 ====================
                         Course course3 = new Course();
@@ -127,25 +139,29 @@ public class DataSeeder {
                                         "https://www.youtube.com/embed/_uQrJ0TkZlc", "video", true, 1, 100,
                                         com.waterball.academy.domain.VideoType.YOUTUBE);
                         createLesson(lessonRepository, course3, course3Chapter1, "NumPy 數值運算",
-                                        "https://www.youtube.com/embed/QUT1VHiLmmI", "video", false, 2, 100,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 2, 100,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // Chapter 2: 資料處理
                         Chapter course3Chapter2 = createChapter(chapterRepository, course3, "第二章：資料處理", "Pandas 與資料分析",
                                         2);
                         createLesson(lessonRepository, course3, course3Chapter2, "Pandas 資料處理",
-                                        "https://www.youtube.com/embed/vmEHCJofslg", "video", false, 3, 150,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 3, 150,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
                         createLesson(lessonRepository, course3, course3Chapter2, "Matplotlib 資料視覺化",
-                                        "https://www.youtube.com/embed/UO98lJQ3QGI", "video", false, 4, 150,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 4, 150,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // Chapter 3: 機器學習
                         Chapter course3Chapter3 = createChapter(chapterRepository, course3, "第三章：機器學習入門", "機器學習基礎與應用",
                                         3);
                         createLesson(lessonRepository, course3, course3Chapter3, "機器學習基礎",
-                                        "https://www.youtube.com/embed/ukzFI9rgwfU", "video", false, 5, 200,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 5, 200,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // ==================== Course 4: Docker 容器化技術 ====================
                         Course course4 = new Course();
@@ -164,22 +180,51 @@ public class DataSeeder {
                                         "https://www.youtube.com/embed/gAkwW2tuIqE", "video", true, 1, 100,
                                         com.waterball.academy.domain.VideoType.YOUTUBE);
                         createLesson(lessonRepository, course4, course4Chapter1, "Docker Image 與 Container",
-                                        "https://www.youtube.com/embed/3c-iBn73dDE", "video", false, 2, 100,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 2, 100,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         // Chapter 2: Docker 實戰
                         Chapter course4Chapter2 = createChapter(chapterRepository, course4, "第二章：Docker 實戰應用",
                                         "Dockerfile 與容器編排", 2);
                         createLesson(lessonRepository, course4, course4Chapter2, "Dockerfile 撰寫",
-                                        "https://www.youtube.com/embed/0yWAtQ6GGXE", "video", false, 3, 150,
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 3, 150,
                                         com.waterball.academy.domain.VideoType.YOUTUBE);
                         createLesson(lessonRepository, course4, course4Chapter2, "Docker Compose 多容器管理",
-                                        "https://www.youtube.com/embed/HG68YuyXR68", "video", false, 4, 150,
-                                        com.waterball.academy.domain.VideoType.YOUTUBE);
+                                        "/demo-videos/AI x BDD：規格驅動全自動開發術 _ 一次到位的 AI Coding，全台最高 CP 值且野心最大的規格驅動開發線上課程.mp4",
+                                        "video", false, 4, 150,
+                                        com.waterball.academy.domain.VideoType.LOCAL);
 
                         System.out.println("Database seeding completed successfully!");
                         System.out.println("Created 4 courses with chapters and lessons.");
+
+                        // Create Default User
+                        com.waterball.academy.domain.User user = new com.waterball.academy.domain.User();
+                        user.setEmail("demo@example.com");
+                        user.setPassword("password"); // In real app, this should be hashed
+                        user.setNickname("Demo User");
+                        user.setLevel(1);
+                        user.setExp(0);
+                        user = userRepository.save(user);
+                        System.out.println("Created default user: demo@example.com / password");
+
+                        // Grant access to all courses
+                        createUserCourse(userCourseRepository, user, course1);
+                        createUserCourse(userCourseRepository, user, course2);
+                        createUserCourse(userCourseRepository, user, course3);
+                        createUserCourse(userCourseRepository, user, course4);
+                        System.out.println("Granted access to all courses for default user.");
                 };
+        }
+
+        private void createUserCourse(com.waterball.academy.repository.UserCourseRepository repository,
+                        com.waterball.academy.domain.User user, Course course) {
+                com.waterball.academy.domain.UserCourse userCourse = new com.waterball.academy.domain.UserCourse();
+                userCourse.setUserId(user.getId());
+                userCourse.setCourseId(course.getId());
+                userCourse.setPurchaseAt(java.time.LocalDateTime.now());
+                repository.save(userCourse);
         }
 
         private Chapter createChapter(ChapterRepository chapterRepository, Course course, String title,
