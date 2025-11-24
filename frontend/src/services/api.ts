@@ -190,9 +190,11 @@ export async function getOrderById(orderId: number): Promise<Order> {
     return fetchWithAuth(`/api/orders/${orderId}`);
 }
 
-export async function payOrder(orderId: number): Promise<Order> {
+export async function payOrder(orderId: number, courseId?: number): Promise<Order> {
+    const body = courseId ? JSON.stringify({ courseId }) : undefined;
     return fetchWithAuth(`/api/orders/${orderId}/pay`, {
         method: "POST",
+        body,
     });
 }
 
@@ -200,7 +202,7 @@ export async function payOrder(orderId: number): Promise<Order> {
 export async function purchaseCourse(courseId: number): Promise<Order> {
     // This is kept for backward compatibility but should be refactored
     const order = await createOrder(courseId);
-    return payOrder(order.id);
+    return payOrder(order.id, courseId);
 }
 
 export async function getUserOrders(): Promise<Order[]> {

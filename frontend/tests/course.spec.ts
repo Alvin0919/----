@@ -11,6 +11,7 @@ test.describe('Course Flow', () => {
         const nickname = `CourseUser${uniqueId}`;
 
         await page.goto('/register');
+        await page.waitForLoadState('networkidle');
         await page.fill('input[type="email"]', email);
         await page.fill('input[type="password"]', password);
         await page.fill('input[name="nickname"]', nickname);

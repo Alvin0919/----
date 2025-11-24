@@ -15,7 +15,7 @@ test.describe('XP Claim Flow (Local Video)', () => {
         await page.fill('input[type="password"]', password);
         await page.fill('input[name="nickname"]', nickname);
         await page.click('button[type="submit"]');
-        await page.waitForURL('**/courses');
+        await page.waitForURL('**/courses', { timeout: 60000 });
 
         // Purchase course (Spring Boot 實戰)
         await page.click('.grid > a:first-child');

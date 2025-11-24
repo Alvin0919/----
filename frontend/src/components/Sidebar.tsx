@@ -23,18 +23,44 @@ const menuItems = [
 
 const gameItems = [
     { icon: Trophy, label: "排行榜", href: "/leaderboard" },
-    { icon: Medal, label: "專屬任務", href: "/tasks" },
-    { icon: Map, label: "挑戰地圖", href: "/map" },
+    { icon: Medal, label: "專屬任務", href: "/tasks", isAlpha: true },
+    { icon: Map, label: "挑戰地圖", href: "/map", isAlpha: true },
 ];
 
 const resourceItems = [
     { icon: LayoutGrid, label: "所有單元", href: "/units" },
-    { icon: FileText, label: "挑戰題庫", href: "/challenges" },
-    { icon: ScrollText, label: "SOP 寶典", href: "/sop" },
+    { icon: FileText, label: "挑戰題庫", href: "/challenges", isAlpha: true },
+    { icon: ScrollText, label: "SOP 寶典", href: "/sop", isAlpha: true },
 ];
 
 export function Sidebar() {
     const pathname = usePathname();
+
+    const renderMenuItem = (item: { icon: any; label: string; href: string; isAlpha?: boolean }) => (
+        <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+                "flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-colors relative group",
+                pathname === item.href
+                    ? "bg-[#fbbf24] text-black"
+                    : "hover:bg-gray-800 hover:text-white"
+            )}
+        >
+            <item.icon className="w-5 h-5" />
+            <span>{item.label}</span>
+            {item.isAlpha && (
+                <span className={cn(
+                    "ml-auto text-[10px] px-1.5 py-0.5 rounded-full font-bold",
+                    pathname === item.href
+                        ? "bg-black/20 text-black"
+                        : "bg-[#fbbf24] text-black"
+                )}>
+                    Alpha
+                </span>
+            )}
+        </Link>
+    );
 
     return (
         <div className="w-64 bg-[#0f172a] text-gray-300 flex flex-col h-screen fixed left-0 top-0 border-r border-gray-800 z-40">
@@ -51,63 +77,21 @@ export function Sidebar() {
             <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
                 {/* Main Menu */}
                 <div className="space-y-1">
-                    {menuItems.map((item) => (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={cn(
-                                "flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-colors",
-                                pathname === item.href
-                                    ? "bg-[#fbbf24] text-black"
-                                    : "hover:bg-gray-800 hover:text-white"
-                            )}
-                        >
-                            <item.icon className="w-5 h-5" />
-                            {item.label}
-                        </Link>
-                    ))}
+                    {menuItems.map(renderMenuItem)}
                 </div>
 
                 <div className="h-px bg-gray-800 mx-2" />
 
                 {/* Game Menu */}
                 <div className="space-y-1">
-                    {gameItems.map((item) => (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={cn(
-                                "flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-colors",
-                                pathname === item.href
-                                    ? "bg-[#fbbf24] text-black"
-                                    : "hover:bg-gray-800 hover:text-white"
-                            )}
-                        >
-                            <item.icon className="w-5 h-5" />
-                            {item.label}
-                        </Link>
-                    ))}
+                    {gameItems.map(renderMenuItem)}
                 </div>
 
                 <div className="h-px bg-gray-800 mx-2" />
 
                 {/* Resource Menu */}
                 <div className="space-y-1">
-                    {resourceItems.map((item) => (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={cn(
-                                "flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-colors",
-                                pathname === item.href
-                                    ? "bg-[#fbbf24] text-black"
-                                    : "hover:bg-gray-800 hover:text-white"
-                            )}
-                        >
-                            <item.icon className="w-5 h-5" />
-                            {item.label}
-                        </Link>
-                    ))}
+                    {resourceItems.map(renderMenuItem)}
                 </div>
             </div>
         </div>

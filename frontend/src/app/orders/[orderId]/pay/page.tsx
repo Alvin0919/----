@@ -36,7 +36,7 @@ export default function PaymentPage() {
 
         setProcessing(true);
         try {
-            await payOrder(order.id);
+            await payOrder(order.id, order.courseId);
             console.log("Payment successful, redirecting to success page. Order ID:", order.id);
             router.push(`/orders/${order.id}/success`);
         } catch (error) {
