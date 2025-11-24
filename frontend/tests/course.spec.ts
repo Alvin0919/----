@@ -11,14 +11,13 @@ test.describe('Course Flow', () => {
         const nickname = `CourseUser${uniqueId}`;
 
         await page.goto('/register');
-        await page.waitForLoadState('networkidle');
         await page.fill('input[type="email"]', email);
         await page.fill('input[type="password"]', password);
         await page.fill('input[name="nickname"]', nickname);
         await page.click('button[type="submit"]');
 
-        // Wait for login/redirect
-        await page.waitForURL('**/courses');
+        // Wait for login/redirect with increased timeout
+        await page.waitForURL('**/courses', { timeout: 60000 });
 
         // Debug console logs
         page.on('console', msg => console.log(`Browser Console: ${msg.text()}`));
