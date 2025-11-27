@@ -12,6 +12,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wsa_user -d wsa_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   # Uncomment to run backend in Docker
   backend:
@@ -24,7 +29,8 @@ services:
       SPRING_DATASOURCE_USERNAME: wsa_user
       SPRING_DATASOURCE_PASSWORD: wsa_password
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   # Uncomment to run frontend in Docker
   frontend:

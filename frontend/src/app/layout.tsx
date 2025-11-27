@@ -8,7 +8,7 @@ import { Sidebar } from "@/components/Sidebar";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Waterball Software Academy",
+  title: "Cloud Learning",
   description: "Learn software engineering the right way",
 };
 

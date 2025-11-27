@@ -22,7 +22,6 @@ export default defineConfig({
                 '--disable-gpu-sandbox',
             ],
         },
-        chromiumSandbox: false,
     },
     projects: [
         {

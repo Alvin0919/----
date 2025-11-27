@@ -1,7 +1,5 @@
 package com.waterball.academy.dto;
 
-import com.waterball.academy.dto.LessonDto;
-
 import java.util.List;
 
 public class CourseDetailResponse {

@@ -68,8 +68,8 @@ export function Sidebar() {
             <div className="p-6 flex items-center gap-3">
                 <div className="w-8 h-8 bg-blue-500 rounded-full flex-shrink-0"></div>
                 <div>
-                    <h1 className="text-white font-bold text-sm leading-tight">水球軟體學院</h1>
-                    <p className="text-xs text-gray-400">WATERBALLSA.TW</p>
+                    <h1 className="text-white font-bold text-sm leading-tight">雲端學習</h1>
+                    <p className="text-xs text-gray-400">CLOUDLEARNING.TW</p>
                 </div>
             </div>
 

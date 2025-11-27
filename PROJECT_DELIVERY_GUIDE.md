@@ -2,62 +2,85 @@
 
 本文件說明如何準備專案給審查者，確保他們能順利運行和測試。
 
----
+## 🚀 一鍵啟動 (One-Click Start)
 
-## 📦 影片檔案處理方案
-
-### ✅ 推薦方案：使用專案內測試影片資料夾
-
-**位置**: `backend/src/main/resources/static/demo-videos/`
-
-**步驟**:
-1. 將測試影片（.mp4）放入此資料夾
-2. 這些影片會被 Git 追蹤並包含在專案中
-3. 審查者解壓後可直接使用
-
-**注意**: 每個影片建議 < 50MB
+### 步驟 1: 確認 Docker Desktop 已啟動
 
 ---
 
-## 🗄️ 資料庫設置建議
+## 📋 系統需求
 
-### 交付時建議改回 `create` 模式
+- **Docker Desktop** (必須安裝並啟動)
+- **至少 4GB 可用記憶體**
 
-```properties
-# application.properties
-spring.jpa.hibernate.ddl-auto=create
+---
+
+## 🧪 測試帳號
+
+系統會自動建立測試帳號：
+
+- **Email**: `student@example.com`
+- **Password**: `password`
+
+已預先購買所有課程，可直接測試學習功能。
+
+---
+
+## 🔧 故障排除
+
+### 問題：PostgreSQL 密碼錯誤
+
+**錯誤訊息**：`Database is uninitialized and superuser password is not specified`
+
+**原因**：可能有舊的 Docker volume 殘留
+
+**解決方法**：
+```bash
+# 停止並清除所有舊資料
+docker-compose down -v
+
+# 重新啟動
+docker-compose up --build -d
 ```
 
-這樣審查者啟動時會得到乾淨的初始狀態（4門課程由 DataSeeder 自動建立）
+### 問題：端口被佔用
+
+**錯誤訊息**：`port is already allocated`
+
+**解決方法**：確保以下端口未被佔用：
+- 3000 (前端)
+- 8080 (後端)
+- 5432 (資料庫)
+
+### 問題：容器啟動失敗
+
+**檢查日誌**：
+```bash
+docker-compose logs backend
+docker-compose logs frontend
+docker-compose logs postgres
+```
 
 ---
 
-## 📋 交付檢查清單
+## 🗄️ 資料庫設置
 
-打包前確認：
+資料庫使用以下配置（已在 `docker-compose.yml` 中設定）：
+- **使用者**: `wsa_user`
+- **密碼**: `wsa_password`
+- **資料庫**: `wsa_db`
 
-- [ ] 測試影片放在 `demo-videos/` 或使用公開 URL
-- [ ] `application.properties` 設為 `create`
-- [ ] `README.md` 包含啟動說明
-- [ ] 移除 `backend/uploads/` 中的個人上傳檔案
-- [ ] E2E 測試能通過
+每次重啟後端會自動建立測試資料（4 門課程 + 預設使用者）。
 
 ---
 
-## 🚀 審查者啟動流程
+## 🛑 停止專案
 
 ```bash
-# 1. 設置資料庫
-createdb wsa_db
-
-# 2. 啟動 Backend
-cd backend
-mvn spring-boot:run
-
-# 3. 啟動 Frontend
-cd frontend
-npm install
-npm run dev
+docker-compose down
 ```
 
-打包方式：`git archive --format=zip --output=water-ball-academy.zip HEAD`
+如需完全清除所有資料：
+```bash
+docker-compose down -v
+```

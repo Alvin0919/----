@@ -1,0 +1,12 @@
+node_modules
+.next
+npm-debug.log
+.DS_Store
+*.local
+.env*.local
+coverage
+.vscode
+.idea
+*.swp
+*.swo
+*~

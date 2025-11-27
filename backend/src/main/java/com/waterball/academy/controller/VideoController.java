@@ -2,7 +2,6 @@ package com.waterball.academy.controller;
 
 import com.waterball.academy.service.FileStorageService;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.core.io.support.ResourceRegion;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;

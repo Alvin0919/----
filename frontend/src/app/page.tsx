@@ -27,10 +27,10 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="mb-12 text-left">
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-5xl">
-              歡迎來到水球軟體學院
+              歡迎來到雲端學習
             </h1>
             <p className="max-w-4xl text-lg text-slate-400 leading-relaxed">
-              水球軟體學院提供最先進的軟體設計思路教材，並透過線上 Code Review 來帶你掌握進階軟體架構能力。
+              雲端學習提供最先進的軟體設計思路教材，並透過線上 Code Review 來帶你掌握進階軟體架構能力。
               <br className="hidden md:block" />
               只要每週投資 5 小時，就能打造不平等的優勢，成為硬核的 Coding 實戰高手。
             </p>
@@ -53,7 +53,7 @@ export default function Home() {
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-600">
-                      <span className="text-4xl font-bold opacity-20">WSA</span>
+                      <span className="text-4xl font-bold opacity-20">CL</span>
                     </div>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1e293b] to-transparent opacity-60"></div>
@@ -91,7 +91,7 @@ export default function Home() {
       <section className="py-24 bg-[#0b1120]">
         <div className="container mx-auto px-4">
           <div className="mb-16 text-center">
-            <h2 className="mb-4 text-3xl font-bold tracking-tight text-white md:text-4xl">為什麼選擇水球軟體學院？</h2>
+            <h2 className="mb-4 text-3xl font-bold tracking-tight text-white md:text-4xl">為什麼選擇雲端學習？</h2>
             <p className="text-lg text-slate-400">從初階到高階，我們提供你所需的一切。</p>
           </div>
 
@@ -127,8 +127,8 @@ export default function Home() {
       <footer className="bg-[#0b1120] text-slate-400 py-12 border-t border-slate-800">
         <div className="container mx-auto px-4 text-center">
           <div className="mb-8 flex items-center justify-center gap-2 text-2xl font-bold text-white">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white text-base">W</div>
-            <span>WSA Lite</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white text-base">C</div>
+            <span>Cloud Learning</span>
           </div>
 
           {/* Social Media Links */}
@@ -180,7 +180,7 @@ export default function Home() {
             </a>
           </div>
 
-          <p>&copy; 2023 Waterball Software Academy. All rights reserved.</p>
+          <p>&copy; 2023 Cloud Learning. All rights reserved.</p>
         </div>
       </footer>
     </div>
