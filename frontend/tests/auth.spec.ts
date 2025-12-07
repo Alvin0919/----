@@ -10,7 +10,7 @@ test.describe('Authentication', () => {
         await page.goto('/register');
         await page.fill('input[type="email"]', email);
         await page.fill('input[type="password"]', password);
-        await page.fill('input[name="nickname"]', nickname); // Assuming name attribute or placeholder
+        await page.fill('input[name="nickname"]', nickname);
 
         // Fallback selectors if specific names aren't used
         if (await page.isVisible('button:has-text("Sign Up")')) {
@@ -42,8 +42,7 @@ test.describe('Authentication', () => {
         await page.click('button[type="submit"]');
 
         // Logout if auto-logged in
-        // Hover over profile to see Sign Out
-        const profileButton = page.locator('button:has(.bg-gradient-to-br)'); // Profile avatar container
+        const profileButton = page.locator('button:has(.bg-gradient-to-br)');
         if (await profileButton.isVisible()) {
             await profileButton.hover();
             await page.click('text=Sign Out');
@@ -79,11 +78,20 @@ test.describe('Authentication', () => {
         // Logout
         await profileButton.click();
         await profileButton.hover();
-        await page.waitForTimeout(1000); // Wait for dropdown animation
+        await page.waitForTimeout(500); // Wait for dropdown animation
         await page.click('text=Sign Out', { force: true });
 
-        // Verify logout - check we're on login page and Sign In button is visible
+        // Wait for logout navigation
+        await page.waitForURL(/.*\/login/, { timeout: 10000 });
+
+        // Verify logout - redirected to login page
         await expect(page).toHaveURL(/.*\/login/);
+
+        // Verify login UI is shown
         await expect(page.locator('button:has-text("Sign in")')).toBeVisible();
+
+        // Verify auth token is cleared (most critical for security)
+        const token = await page.evaluate(() => localStorage.getItem('token'));
+        expect(token).toBeNull();
     });
 });

@@ -8,7 +8,7 @@ import { Sidebar } from "@/components/Sidebar";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Waterball Software Academy",
+  title: "Cloud Learning",
   description: "Learn software engineering the right way",
 };
 
@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} bg-[#0b1120] text-gray-100`}>
         <AuthProvider>
           <div className="flex min-h-screen">

@@ -66,6 +66,11 @@ public class OrderService {
 
     @Transactional
     public void payOrder(Long userId, Long orderId) {
+        payOrder(userId, orderId, null);
+    }
+
+    @Transactional
+    public void payOrder(Long userId, Long orderId, Long expectedCourseId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
@@ -73,7 +78,14 @@ public class OrderService {
             throw new RuntimeException("Order does not belong to user");
         }
 
+        if (expectedCourseId != null && !order.getCourseId().equals(expectedCourseId)) {
+            throw new RuntimeException("Order does not match the specified course");
+        }
+
         if (order.getStatus() == Order.OrderStatus.PAID) {
+            if (!userCourseRepository.existsByUserIdAndCourseId(userId, order.getCourseId())) {
+                createUserCourse(userId, order.getCourseId());
+            }
             return; // Already paid
         }
 
@@ -84,10 +96,7 @@ public class OrderService {
 
         // Grant access
         if (!userCourseRepository.existsByUserIdAndCourseId(userId, order.getCourseId())) {
-            UserCourse userCourse = new UserCourse();
-            userCourse.setUserId(userId);
-            userCourse.setCourseId(order.getCourseId());
-            userCourseRepository.save(userCourse);
+            createUserCourse(userId, order.getCourseId());
         }
     }
 
@@ -96,7 +105,7 @@ public class OrderService {
     @Transactional
     public void purchaseCourse(Long userId, Long courseId) {
         Order order = createOrder(userId, courseId);
-        payOrder(userId, order.getId());
+        payOrder(userId, order.getId(), courseId);
     }
 
     public boolean hasPurchased(Long userId, Long courseId) {
@@ -122,5 +131,12 @@ public class OrderService {
         // Pad order ID to 3 digits
         String paddedId = String.format("%03d", orderId);
         return timestamp + paddedId;
+    }
+
+    private void createUserCourse(Long userId, Long courseId) {
+        UserCourse userCourse = new UserCourse();
+        userCourse.setUserId(userId);
+        userCourse.setCourseId(courseId);
+        userCourseRepository.save(userCourse);
     }
 }

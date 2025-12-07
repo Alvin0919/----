@@ -113,7 +113,7 @@ function InfoItem({ label, value, className }: { label: string; value: string; c
 
 function BadgesList() {
     const badges = [
-        { name: "水球挑戰章", unlocked: true },
+        { name: "雲端挑戰章", unlocked: true },
         { name: "問就是做徽章", unlocked: true },
         { name: "協同存異徽章", unlocked: true },
         { name: "表達開問徽章", unlocked: true },

@@ -51,14 +51,16 @@ public class OrderController {
     @PostMapping("/{orderId}/pay")
     public ResponseEntity<PaymentResponse> payOrder(
             @PathVariable Long orderId,
-            @RequestHeader("Authorization") String authHeader) {
+            @RequestHeader("Authorization") String authHeader,
+            @RequestBody(required = false) PayOrderRequest request) {
 
         Long userId = getUserIdFromToken(authHeader);
         if (userId == null)
             return ResponseEntity.status(401).build();
 
         try {
-            orderService.payOrder(userId, orderId);
+            Long expectedCourseId = request != null ? request.getCourseId() : null;
+            orderService.payOrder(userId, orderId, expectedCourseId);
             com.waterball.academy.domain.Order order = orderService.getOrderById(orderId);
             PaymentResponse response = new PaymentResponse(true, "Order paid successfully", order.getCourseId());
             return ResponseEntity.ok(response);
@@ -105,6 +107,18 @@ public class OrderController {
 
     // DTO
     public static class CreateOrderRequest {
+        private Long courseId;
+
+        public Long getCourseId() {
+            return courseId;
+        }
+
+        public void setCourseId(Long courseId) {
+            this.courseId = courseId;
+        }
+    }
+
+    public static class PayOrderRequest {
         private Long courseId;
 
         public Long getCourseId() {

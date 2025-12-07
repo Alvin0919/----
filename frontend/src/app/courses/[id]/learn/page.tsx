@@ -357,7 +357,7 @@ export default function LearningPage({ params }: { params: Promise<{ id: string 
                         <div className="aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-gray-800 relative group">
                             {activeLesson ? (
                                 <VideoPlayer
-                                    key={activeLesson.contentUrl}
+                                    key={activeLesson.id}
                                     url={activeLesson.contentUrl}
                                     type={activeLesson.videoType || (activeLesson.contentUrl.includes("youtube") || activeLesson.contentUrl.includes("youtu.be") ? "YOUTUBE" : "LOCAL")}
                                     initialSeconds={activeProgress?.lastSeconds || 0}

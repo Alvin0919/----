@@ -42,7 +42,7 @@ export default function RegisterPage() {
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 font-bold text-white shadow-lg shadow-blue-500/30">
                             W
                         </div>
-                        <span className="text-2xl font-bold tracking-tight">Waterball Academy</span>
+                        <span className="text-2xl font-bold tracking-tight">Cloud Learning</span>
                     </div>
                     <h1 className="text-5xl font-bold text-white leading-tight mb-6">
                         Start Your Journey <br />
@@ -55,7 +55,7 @@ export default function RegisterPage() {
 
                 <div className="relative z-10">
                     <div className="flex items-center gap-4 text-sm text-slate-500">
-                        <span>© 2024 Waterball Academy</span>
+                        <span>© 2024 Cloud Learning</span>
                         <span>•</span>
                         <Link href="#" className="hover:text-white transition">Privacy Policy</Link>
                         <span>•</span>

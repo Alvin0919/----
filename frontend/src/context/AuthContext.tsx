@@ -136,7 +136,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null);
         localStorage.removeItem("token");
         localStorage.removeItem("user");
-        router.push("/login");
+        // Force a full page reload to ensure all state is cleared
+        window.location.href = "/login";
     };
 
     return (

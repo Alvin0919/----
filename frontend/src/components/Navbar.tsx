@@ -4,35 +4,109 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { Bell, ChevronDown, LogOut, User, Settings, BookOpen, Trophy } from "lucide-react";
 import { useState, useEffect } from "react";
+import { getCourses, Course } from "@/services/api";
+import { usePathname, useParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function Navbar() {
     const { user, logout, refreshUser } = useAuth();
+    const pathname = usePathname();
+    const params = useParams();
+    const [courses, setCourses] = useState<Course[]>([]);
+    const [currentCourse, setCurrentCourse] = useState<Course | null>(null);
     const [notifications] = useState([
         { id: 1, text: "Nice - that's all for now.", read: false }
     ]);
 
     useEffect(() => {
         refreshUser();
+        fetchCourses();
     }, [refreshUser]);
+
+    // Update current course based on URL or default to first course
+    useEffect(() => {
+        if (courses.length > 0) {
+            // Try to find course ID from URL
+            // URL patterns: /courses/[id], /courses/[id]/learn, etc.
+            const courseIdFromUrl = params?.id ? Number(params.id) : null;
+
+            // Or try to extract from pathname if params is empty (e.g. sometimes in nextjs)
+            const pathMatch = pathname?.match(/\/courses\/(\d+)/);
+            const effectiveId = courseIdFromUrl || (pathMatch ? Number(pathMatch[1]) : null);
+
+            if (effectiveId) {
+                const found = courses.find(c => c.id === effectiveId);
+                if (found) setCurrentCourse(found);
+            } else if (!currentCourse) {
+                // Default to first course if none selected and not on a specific course page
+                setCurrentCourse(courses[0]);
+            }
+        }
+    }, [courses, params, pathname]);
+
+    const fetchCourses = async () => {
+        try {
+            // Requirement: List all public courses, not just purchased ones
+            const data = await getCourses();
+            setCourses(data);
+        } catch (error) {
+            console.error("Failed to fetch courses", error);
+        }
+    };
 
     return (
         <nav className="h-16 bg-[#0f172a] border-b border-gray-800 flex items-center justify-between px-6 fixed top-0 right-0 left-64 z-30">
             {/* Left: Course Selector */}
             <div className="relative group">
-                <button className="flex items-center gap-2 px-4 py-2 bg-gray-800 rounded text-gray-200 text-sm hover:bg-gray-700 transition">
-                    <span>軟體設計模式精通之旅</span>
-                    <ChevronDown className="w-4 h-4" />
+                <button className="flex items-center gap-2 px-4 py-2 bg-gray-800 rounded text-gray-200 text-sm hover:bg-gray-700 transition min-w-[200px] justify-between">
+                    <span className="truncate max-w-[180px]">
+                        {currentCourse ? currentCourse.title : "Select Course"}
+                    </span>
+                    <ChevronDown className="w-4 h-4 flex-shrink-0" />
                 </button>
 
                 {/* Course Dropdown */}
-                <div className="absolute top-full left-0 mt-2 w-64 bg-[#1e293b] border border-gray-700 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-left">
+                <div className="absolute top-full left-0 mt-2 w-72 bg-[#1e293b] border border-gray-700 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-left z-50">
                     <div className="p-2">
-                        <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Current Course
+                        {currentCourse && (
+                            <>
+                                <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Current Course
+                                </div>
+                                <Link
+                                    href={`/courses/${currentCourse.id}`}
+                                    className="block px-3 py-2 text-sm text-white bg-blue-600/20 border border-blue-500/30 rounded-md mb-2"
+                                >
+                                    {currentCourse.title}
+                                </Link>
+                            </>
+                        )}
+
+                        <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-2">
+                            All Courses
                         </div>
-                        <Link href="/courses/1" className="block px-3 py-2 text-sm text-gray-300 hover:bg-gray-700/50 hover:text-white rounded-md transition-colors">
-                            軟體設計模式精通之旅
-                        </Link>
+                        <div className="max-h-64 overflow-y-auto">
+                            {courses.map(course => (
+                                <Link
+                                    key={course.id}
+                                    href={`/courses/${course.id}`}
+                                    className={cn(
+                                        "block px-3 py-2 text-sm rounded-md transition-colors truncate",
+                                        currentCourse?.id === course.id
+                                            ? "text-blue-400 bg-blue-500/10"
+                                            : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
+                                    )}
+                                >
+                                    {course.title}
+                                </Link>
+                            ))}
+                            {courses.length === 0 && (
+                                <div className="px-3 py-2 text-sm text-gray-500 italic">
+                                    No courses found
+                                </div>
+                            )}
+                        </div>
+
                         <div className="my-1 border-t border-gray-700/50"></div>
                         <Link href="/courses" className="block px-3 py-2 text-sm text-blue-400 hover:bg-gray-700/50 hover:text-blue-300 rounded-md transition-colors">
                             View All Courses

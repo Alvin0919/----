@@ -1,0 +1,12 @@
+target
+.mvn
+.m2
+*.class
+*.jar
+*.war
+.DS_Store
+.vscode
+.idea
+*.swp
+*.swo
+*~

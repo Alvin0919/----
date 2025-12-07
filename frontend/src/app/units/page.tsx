@@ -1,123 +1,201 @@
 "use client";
 
-import { ChevronDown, PlayCircle, CheckCircle, Lock } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ChevronDown, PlayCircle, CheckCircle, Lock, Circle } from "lucide-react";
+import { getUserCourses, getCourseById, getCourseProgress, Course, Chapter, Lesson, LessonProgress } from "@/services/api";
+import { cn } from "@/lib/utils";
+import Link from "next/link";
 
-const units = [
-    {
-        id: "0",
-        title: "副本零：冒險者指引",
-        lessons: [
-            { title: "課程介紹 & 試聽", duration: "19 部影片", time: "大量試看" }
-        ]
-    },
-    {
-        id: "1",
-        title: "副本一：行雲流水的設計底層思路",
-        lessons: [
-            { title: "1-1 什麼是軟體設計？", duration: "10:00", status: "locked" },
-            { title: "1-2 內聚力與耦合力", duration: "15:30", status: "locked" }
-        ]
-    },
-    {
-        id: "2",
-        title: "副本二：Christopher Alexander 設計模式",
-        lessons: [
-            { title: "2-1 模式的起源", duration: "12:00", status: "locked" }
-        ]
-    }
-];
+interface CourseData {
+    course: Course;
+    chapters: Chapter[];
+    progressMap: Map<number, LessonProgress>;
+}
 
 export default function UnitsPage() {
+    const [coursesData, setCoursesData] = useState<CourseData[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [expandedCourses, setExpandedCourses] = useState<Record<number, boolean>>({});
+
+    useEffect(() => {
+        fetchAllData();
+    }, []);
+
+    const fetchAllData = async () => {
+        try {
+            setLoading(true);
+            // 1. Get all purchased courses
+            const courses = await getUserCourses();
+
+            // 2. For each course, get details (chapters/lessons) and progress
+            const dataPromises = courses.map(async (course) => {
+                try {
+                    const [courseDetails, progressList] = await Promise.all([
+                        getCourseById(course.id),
+                        getCourseProgress(course.id)
+                    ]);
+
+                    // Create a map for easier progress lookup
+                    const progressMap = new Map<number, LessonProgress>();
+                    progressList.forEach(p => progressMap.set(p.lessonId, p));
+
+                    return {
+                        course,
+                        chapters: courseDetails.chapters,
+                        progressMap
+                    };
+                } catch (e) {
+                    console.error(`Failed to fetch data for course ${course.id}`, e);
+                    return null;
+                }
+            });
+
+            const results = await Promise.all(dataPromises);
+            const validResults = results.filter((r): r is CourseData => r !== null);
+
+            setCoursesData(validResults);
+
+            // Expand the first course by default
+            if (validResults.length > 0) {
+                setExpandedCourses({ [validResults[0].course.id]: true });
+            }
+        } catch (error) {
+            console.error("Failed to fetch units data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const toggleCourse = (courseId: number) => {
+        setExpandedCourses(prev => ({
+            ...prev,
+            [courseId]: !prev[courseId]
+        }));
+    };
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-[#0b1120] flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#fbbf24]"></div>
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen bg-[#0b1120] p-8">
             <div className="max-w-5xl mx-auto text-gray-200">
                 {/* Header */}
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-white mb-2">軟體設計模式精通之旅</h1>
+                    <h1 className="text-3xl font-bold text-white mb-2">所有單元索引</h1>
                     <p className="text-gray-400 text-sm">
-                        「用一趟旅程的時間，成為硬核的 Coding 高手」— 精通一套最高效率的 OOAD 思路。
+                        檢視您所有課程的學習進度與單元狀態。
                     </p>
-                    <p className="text-gray-500 text-xs mt-2 leading-relaxed">
-                        這門課帶你從軟體抽象思維出發，通過將「無形變有形」來掌握高效率的迭代式設計思路，並以 Christopher Alexander 更細膩的思路來解析設計模式。
-                        並透過由淺入深的題目及線上 Code Review 服務，使你一路從觀念通達，用數月的時間，就能掌握七年的進階軟體架構設計能力，最後透過二大板塊框架的實戰，使你能夠對複雜邏輯分析、設計及開發出任何複雜框架，成為軟體設計的佼佼者。
-                    </p>
-
-                    <div className="flex items-center gap-4 mt-4 text-xs text-gray-400">
-                        <div className="flex items-center gap-1">
-                            <PlayCircle className="w-4 h-4" />
-                            49 部影片
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <ClockIcon />
-                            大量實戰題
-                        </div>
-                    </div>
-
-                    <div className="flex gap-4 mt-6">
-                        <button className="px-6 py-2 bg-[#fbbf24] text-black font-bold rounded hover:bg-yellow-400 transition">
-                            立即加入課程
-                        </button>
-                        <button className="px-6 py-2 border border-[#fbbf24] text-[#fbbf24] font-bold rounded hover:bg-[#fbbf24]/10 transition">
-                            預約 1v1 諮詢
-                        </button>
-                    </div>
                 </div>
 
-                {/* Accordion List */}
-                <div className="space-y-4">
-                    {units.map((unit) => (
-                        <div key={unit.id} className="bg-[#1e293b] border border-gray-700 rounded-lg overflow-hidden">
-                            <button className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800/50 transition">
-                                <span className="font-bold text-white text-lg">{unit.title}</span>
-                                <ChevronDown className="w-5 h-5 text-gray-400" />
+                {/* Courses List */}
+                <div className="space-y-8">
+                    {coursesData.map(({ course, chapters, progressMap }) => (
+                        <div key={course.id} className="bg-[#1e293b] border border-gray-700 rounded-lg overflow-hidden">
+                            {/* Course Header */}
+                            <button
+                                onClick={() => toggleCourse(course.id)}
+                                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800/50 transition bg-gray-800/80"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 bg-blue-600 rounded flex items-center justify-center text-white font-bold">
+                                        {course.title.charAt(0)}
+                                    </div>
+                                    <div className="text-left">
+                                        <h2 className="font-bold text-white text-lg">{course.title}</h2>
+                                        <p className="text-xs text-gray-400">{chapters.length} 個章節</p>
+                                    </div>
+                                </div>
+                                <ChevronDown className={cn("w-5 h-5 text-gray-400 transition-transform", expandedCourses[course.id] ? "transform rotate-180" : "")} />
                             </button>
-                            {/* Expanded Content (Simplified for UI demo, always showing first item expanded logic could be added) */}
-                            {unit.id === "0" && (
+
+                            {/* Chapters & Lessons */}
+                            {expandedCourses[course.id] && (
                                 <div className="border-t border-gray-700 bg-[#0f172a]/50">
-                                    {unit.lessons.map((lesson, idx) => (
-                                        <div key={idx} className="px-6 py-3 flex items-center justify-between border-b border-gray-800 last:border-0 hover:bg-gray-800/30 cursor-pointer">
-                                            <div className="flex items-center gap-3">
-                                                <PlayCircle className="w-5 h-5 text-gray-500" />
-                                                <span className="text-gray-300">{lesson.title}</span>
+                                    {chapters.map((chapter) => (
+                                        <div key={chapter.id} className="border-b border-gray-800 last:border-0">
+                                            <div className="px-6 py-3 bg-gray-900/50 text-sm font-semibold text-gray-400 uppercase tracking-wider">
+                                                {chapter.title}
                                             </div>
-                                            <div className="flex items-center gap-4 text-sm text-gray-500">
-                                                <span>{lesson.duration}</span>
-                                                {(lesson as any).time && (
-                                                    <span className="bg-blue-900/30 text-blue-400 px-2 py-0.5 rounded text-xs border border-blue-800">
-                                                        {(lesson as any).time}
-                                                    </span>
-                                                )}
-                                                {(lesson as any).status === "locked" && (
-                                                    <Lock className="w-4 h-4 text-gray-600" />
-                                                )}
+                                            <div>
+                                                {chapter.lessons.map((lesson) => {
+                                                    const progress = progressMap.get(lesson.id);
+                                                    const isCompleted = progress?.isCompleted || false;
+                                                    const isStarted = (progress?.progressPercent || 0) > 0;
+                                                    const isSubmitted = progress?.isSubmitted || false;
+
+                                                    return (
+                                                        <div key={lesson.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-800/30 transition border-b border-gray-800/50 last:border-0">
+                                                            <div className="flex items-center gap-4">
+                                                                <div className={cn(
+                                                                    "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
+                                                                    isCompleted ? "bg-green-500/20 text-green-500" :
+                                                                        isStarted ? "bg-blue-500/20 text-blue-500" : "bg-gray-700/50 text-gray-500"
+                                                                )}>
+                                                                    {isCompleted ? <CheckCircle className="w-5 h-5" /> :
+                                                                        isStarted ? <PlayCircle className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
+                                                                </div>
+                                                                <div>
+                                                                    <div className="text-gray-200 font-medium">{lesson.title}</div>
+                                                                    <div className="flex items-center gap-2 mt-1">
+                                                                        <span className={cn(
+                                                                            "text-xs px-2 py-0.5 rounded border",
+                                                                            isCompleted ? "border-green-500/30 text-green-400 bg-green-500/10" :
+                                                                                isStarted ? "border-blue-500/30 text-blue-400 bg-blue-500/10" :
+                                                                                    "border-gray-600 text-gray-500"
+                                                                        )}>
+                                                                            {isCompleted ? "已完成" : isStarted ? "進行中" : "未開始"}
+                                                                        </span>
+                                                                        {isCompleted && !isSubmitted && (
+                                                                            <span className="text-xs font-bold text-green-400 animate-pulse ml-2">
+                                                                                100% Get XP!!!
+                                                                            </span>
+                                                                        )}
+                                                                        {isSubmitted && (
+                                                                            <span className="text-xs px-2 py-0.5 rounded border border-yellow-500/30 text-yellow-400 bg-yellow-500/10">
+                                                                                XP 已領取
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <Link
+                                                                href={`/courses/${course.id}/learn?lessonId=${lesson.id}`}
+                                                                className="text-sm text-gray-500 hover:text-white hover:underline px-3 py-1"
+                                                            >
+                                                                前往學習 →
+                                                            </Link>
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     ))}
+                                    {chapters.length === 0 && (
+                                        <div className="p-8 text-center text-gray-500">
+                                            尚無章節內容
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
                     ))}
+
+                    {coursesData.length === 0 && !loading && (
+                        <div className="text-center py-12 bg-[#1e293b] rounded-lg border border-gray-700">
+                            <p className="text-gray-400 mb-4">您尚未購買任何課程</p>
+                            <Link href="/courses" className="px-6 py-2 bg-[#fbbf24] text-black font-bold rounded hover:bg-yellow-400 transition">
+                                瀏覽課程
+                            </Link>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
-    );
-}
-
-function ClockIcon() {
-    return (
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-        </svg>
     );
 }

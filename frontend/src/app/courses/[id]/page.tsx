@@ -236,11 +236,7 @@ function LessonItem({ lesson, index, isPurchased, courseId, progress }: { lesson
                 </div>
                 <div>
                     <div className="flex items-center gap-2">
-                        {lesson.contentType === 'video' ? (
-                            <PlayCircle className="h-4 w-4 text-blue-400" />
-                        ) : (
-                            <FileText className="h-4 w-4 text-green-400" />
-                        )}
+                        <PlayCircle className="h-4 w-4 text-blue-400" />
                         <h4 className={`font-medium ${canAccess ? "text-slate-200" : "text-slate-500"}`}>
                             {lesson.title}
                         </h4>
